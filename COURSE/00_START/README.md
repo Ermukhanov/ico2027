@@ -11,7 +11,7 @@
 Из корня проекта проверь окружение и инструменты:
 
 ```bash
-cd /home/zuck/ico2027
+cd ~/ico2027
 source scripts/local_tools_env.sh
 source .venv/bin/activate
 python --version

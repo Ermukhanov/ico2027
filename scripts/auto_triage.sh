@@ -2,6 +2,8 @@
 # auto_triage.sh — эвристический (без ИИ) определитель категории задачи по файлу.
 # Использование: ./auto_triage.sh path/to/file
 set -uo pipefail
+R="$(cd "$(dirname "$0")/.." && pwd)"
+FLAG_RE="${FLAG_RE:-f13\{|flag\{|ctf\{|ico\{}"
 F="${1:?usage: auto_triage.sh FILE}"
 [ -f "$F" ] || { echo "Файл не найден: $F"; exit 1; }
 
@@ -37,15 +39,15 @@ case "$TYPE" in
   *"PE32"*|*"MS-DOS"*)
     CATS+=("REVERSE")
     echo "-> Windows PE-бинарник. REVERSE."
-    echo "   Команды: python3 ~/ico2027/scripts/pe_triage.py \"$F\""
+    echo "   Команды: python3 $R/scripts/pe_triage.py \"$F\""
     ;;
   *"PNG image"*)
     CATS+=("STEGO/FORENSICS")
     echo "-> PNG. STEGO или FORENSICS."
     echo "   Команды:"
     echo "     zsteg \"$F\""
-    echo "     python3 ~/ico2027/scripts/lsb_image.py \"$F\""
-    echo "     python3 ~/ico2027/scripts/png_chunks.py \"$F\"   # проверка CRC чанков"
+    echo "     python3 $R/scripts/lsb_image.py \"$F\""
+    echo "     python3 $R/scripts/png_chunks.py \"$F\"   # проверка CRC чанков"
     echo "     exiftool \"$F\""
     ;;
   *"JPEG image"*|*"GIF image"*|*"bitmap"*)
@@ -74,8 +76,8 @@ case "$TYPE" in
     CATS+=("CRYPTO/WEB")
     echo "-> Текстовый файл. CRYPTO (закодированная строка) или WEB (лог/HTML/JSON)."
     echo "   Команды:"
-    echo "     python3 ~/ico2027/scripts/base_decode.py \"$F\""
-    echo "     python3 ~/ico2027/scripts/xor_singlebyte.py \"$F\""
+    echo "     python3 $R/scripts/base_decode.py \"$F\""
+    echo "     python3 $R/scripts/xor_singlebyte.py \"$F\""
     echo "     head -50 \"$F\"   # посмотреть глазами формат"
     ;;
   *"RIFF"*"WAVE"*|*"Audio"*)
@@ -84,22 +86,27 @@ case "$TYPE" in
     echo "   Команды: sox \"$F\" -n spectrogram -o spec.png; ffprobe -hide_banner \"$F\""
     ;;
   *)
-    echo "-> Тип не распознан однозначно эвристикой. Проверь вручную:"
-    echo "   strings -a -n 6 \"$F\" | head -50"
-    echo "   binwalk \"$F\""
+    CATS+=("CRYPTO/FORENSICS")
+    echo "-> Тип не распознан (\"data\"). Это часто шифртекст или повреждённый/спрятанный файл."
+    echo "   Команды:"
+    echo "     python3 $R/scripts/flag_hunt.py \"$F\""
+    echo "     python3 $R/scripts/xor_singlebyte.py \"$F\"   # однобайтовый XOR"
+    echo "     python3 $R/scripts/decode_all.py -f \"$F\""
+    echo "     binwalk \"$F\"; xxd \"$F\" | head   # сигнатура в середине? испорченный заголовок?"
+    echo "   Высокая энтропия -> шифр (ищи исходник шифрования), низкая -> формат с битым magic."
     ;;
 esac
 
 echo
 echo "==================== ЭНТРОПИЯ ===================="
 if command -v python3 >/dev/null; then
-  ENT=$(python3 ~/ico2027/scripts/entropy.py "$F" 2>/dev/null || echo "n/a")
+  ENT=$(python3 $R/scripts/entropy.py "$F" 2>/dev/null || echo "n/a")
   echo "Энтропия: $ENT (близко к 8.0 = зашифровано/сжато -> смотри CRYPTO; низкая = читаемый формат)"
 fi
 
 echo
 echo "==================== ПОДОЗРИТЕЛЬНЫЕ СТРОКИ ===================="
-strings -a -n 6 "$F" 2>/dev/null | grep -Ei 'flag|ico\{|key|pass|token|secret|http|admin' | head -20
+strings -a -n 6 "$F" 2>/dev/null | grep -Ei "$FLAG_RE|flag|key|pass|token|secret|http|admin" | head -20
 
 echo
 echo "==================== РЕКОМЕНДАЦИЯ ===================="

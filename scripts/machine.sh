@@ -6,6 +6,8 @@
 #
 # Использование: ./machine.sh path/to/file
 set -uo pipefail
+R="$(cd "$(dirname "$0")/.." && pwd)"
+FLAG_RE="${FLAG_RE:-f13\{|flag\{|ctf\{|ico\{}"
 DEPTH="${2:-0}"
 INDENT=$(printf '%*s' "$((DEPTH*2))" '')
 F="${1:?usage: machine.sh FILE}"
@@ -57,14 +59,14 @@ esac
 echo "${INDENT}Категория: ${CATS[*]}"
 
 # ---------- Энтропия ----------
-if command -v python3 >/dev/null 2>&1 && [ -f ~/ico2027/scripts/entropy.py ]; then
-  ENT=$(python3 ~/ico2027/scripts/entropy.py "$F" 2>/dev/null)
+if command -v python3 >/dev/null 2>&1 && [ -f $R/scripts/entropy.py ]; then
+  ENT=$(python3 $R/scripts/entropy.py "$F" 2>/dev/null)
   echo "${INDENT}Энтропия: ${ENT:-n/a}"
 fi
 
 # ---------- Найти подозрительные строки И САМОМУ их раскодировать ----------
 echo "${INDENT}-- Подозрительные строки + попытка авто-декода --"
-strings -a -n 8 "$F" 2>/dev/null | grep -Ei 'flag|ico\{|key|pass|token|secret|http|[A-Za-z0-9+/]{20,}={0,2}' | sort -u | head -15 | while read -r line; do
+strings -a -n 8 "$F" 2>/dev/null | grep -Ei "$FLAG_RE|flag|key|pass|token|secret|http|[A-Za-z0-9+/]{20,}={0,2}" | sort -u | head -15 | while read -r line; do
   echo "${INDENT}  RAW: $line"
 
   # Попытка base64

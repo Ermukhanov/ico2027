@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-R="$HOME/ico2027"; source "$R/.venv/bin/activate"
+R="$(cd "$(dirname "$0")/.." && pwd)"; source "$R/.venv/bin/activate"
 python -m compileall -q "$R/scripts"
 python - <<'PY'
 import pwn,scapy,Crypto,z3,requests,elftools,pefile,capstone

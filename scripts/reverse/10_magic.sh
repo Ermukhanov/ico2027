@@ -2,4 +2,4 @@
 # Search embedded signatures.
 # Usage: read the corresponding command in the field manual.
 set -u
-python3 "$HOME/ico2027/scripts/magic_scan.py" "$1"
+python3 "$(dirname "$0")/../magic_scan.py" "$1"

@@ -2,7 +2,7 @@
 
 `tools/` не содержит дубликатов бинарников: команды установлены в системном PATH или распакованы в `.local/`. Перед использованием программ проекта загрузи их окружение:
 
-    cd /home/zuck/ico2027
+    cd ~/ico2027
     source scripts/local_tools_env.sh
     command -v gobuster yara zsteg ghidra jq
 

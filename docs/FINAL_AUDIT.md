@@ -1,6 +1,6 @@
 # Final ICO 2027 Preparation Audit
 
-Проверено 27 сентября 2026 года в `/home/zuck/ico2027`. Это audit текущего checkout и среды Codex; наличие внешней цели/медиа не предполагается без локального файла.
+Проверено 27 сентября 2026 года в `~/ico2027`. Это audit текущего checkout и среды Codex; наличие внешней цели/медиа не предполагается без локального файла.
 
 ## Completed
 
@@ -100,4 +100,4 @@
 
 ## How to start training
 
-    cd /home/zuck/ico2027 && source scripts/local_tools_env.sh && source .venv/bin/activate && cat docs/START_HERE.md
+    cd ~/ico2027 && source scripts/local_tools_env.sh && source .venv/bin/activate && cat docs/START_HERE.md
