@@ -143,6 +143,11 @@ Format string:
 # payload = fmtstr_payload(OFFSET, {TARGET_ADDR: VALUE}, write_size='byte')
 ```
 
+## ГОТОВЫЕ PAYLOAD
+Копируй строки из `08_PAYLOADS/` (SQL, NoSQL/JSON, XSS, LFI/RCE/SSRF/XXE/SSTI, JWT, crypto, pwn, forensics).
+Разведка Web одной командой: `python3 ~/ico2027/scripts/web_recon.py http://TARGET/?id=1 --sqli --xss`.
+Сайты по категориям и приёмщик данных (webhook.site) — `08_PAYLOADS/00_ONLINE_TOOLS.md`.
+
 ## WEB
 Когда: дали URL веб-приложения.
 ```bash
