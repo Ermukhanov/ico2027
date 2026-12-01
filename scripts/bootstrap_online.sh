@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-R="$HOME/ico2027"
+R="$(cd "$(dirname "$0")/.." && pwd)"
 getent hosts github.com >/dev/null || { echo "Network/DNS unavailable; stop."; exit 2; }
 sudo apt update
 sudo apt install -y python3-full python3-venv python3-pip python3-dev build-essential git curl wget file binutils gdb ffmpeg sox exiftool tshark tcpdump p7zip-full unzip zip jq sqlite3

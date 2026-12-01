@@ -2,4 +2,4 @@
 # PE overview.
 # Usage: read the corresponding command in the field manual.
 set -u
-python3 "$HOME/ico2027/scripts/pe_triage.py" "$1"
+python3 "$(dirname "$0")/../pe_triage.py" "$1"

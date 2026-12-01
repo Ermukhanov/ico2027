@@ -17,3 +17,5 @@ ico-2027.bundle
 .cache/
 .local/
 11_INSTALLERS/
+wordlists/rockyou.txt
+tools/CyberChef/

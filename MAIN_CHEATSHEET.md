@@ -1,16 +1,22 @@
-# ICO 2027 — ГЛАВНАЯ ШПАРГАЛКА (всё в одном месте)
+# ГЛАВНАЯ ШПАРГАЛКА — ITFest 2026 / ICO (всё в одном месте)
 
-## ПЕРЕД СТАРТОМ ДНЯ
+> **ITFest:** флаг `f13{...}`, задания на английском, 6 категорий: Web · Reverse · PWN · Crypto · Forensics · Misc.
+> Правила и тактика — `ITFEST_START.md`. Агентный ИИ (Claude Code, Codex и т.п.) запрещён, браузерный чат — только как справочник.
+> `~/ico2027` ниже = папка репо (`setup.sh` сам делает такую ссылку).
+
+## ПЕРЕД СТАРТОМ
 ```bash
-sudo systemctl stop ollama 2>/dev/null   # выключить локальный ИИ — на контесте запрещён
-# закрыть Gemini, отключить AI-функции в браузере/IDE
+cd ~/ico2027 && source .venv/bin/activate && bash scripts/doctor.sh
+export FLAG_RE='f13\{'                  # формат флага для всех скриптов
 ```
-OBS: Start Recording — ДО того как открываешь платформу с задачей.
+Закрыть агентные ИИ-инструменты. На ICO дополнительно: `sudo systemctl stop ollama`, OBS → Start Recording до открытия платформы.
 
 ---
 
 ## ШАГ 0 — на любой новый файл задания
 ```bash
+python3 ~/ico2027/scripts/flag_hunt.py F     # флаг прямо в файле / в base64 / hex / rot13 / внутри zip
+grep -rao 'f13{[^}]*}' .                     # то же самое руками по всей папке
 file F
 sha256sum F
 xxd -l 128 F                  # заголовок в hex
@@ -181,6 +187,81 @@ sqlite3 F "SELECT * FROM users;"   # прямой запрос
 
 ---
 
+## MISC
+Когда: «нестандартное» задание, логика, кодировки, игры, джейлы, QR, архивы-матрёшки.
+```bash
+python3 ~/ico2027/scripts/decode_all.py 'СТРОКА'      # base64/32/58/85, hex, binary, morse, rot, zlib — слоями
+python3 ~/ico2027/scripts/decode_all.py -f file.txt
+bash ~/ico2027/scripts/machine.sh F                     # архив в архиве в архиве — распакует рекурсивно
+zbarimg -q --raw qr.png                                  # прочитать QR/штрихкод
+nc HOST PORT                                             # подключиться к сервису задачи
+```
+Чек-лист Misc:
+- **Название и описание — подсказка.** Слово в названии часто = нужный шифр/инструмент.
+- Странные символы: CyberChef → **Magic** (волшебная палочка) или dcode.fr → *Cipher Identifier*.
+- `++++[>+++<-]` — Brainfuck; `Ook.` — Ook; пробелы/табы — Whitespace; много `()` и `[]` — JSFuck. Онлайн-интерпретаторы: dcode.fr, tio.run.
+- Python-джейл (`nc` даёт `>>>`): узнай, что запрещено, через `help()`, `dir()`, `globals()`; справочник — `05_REPOS/PayloadsAllTheThings` и HackTricks → «Bypass Python sandboxes».
+- Игра/викторина по `nc`: автоматизируй ответы через `pwntools` (`remote`, `recvuntil`, `sendline`) — это не брутфорс флага, а решение задачи.
+- Картинка с текстом/шумом: поиграй уровнями/цветами (StegSolve, `convert F -negate`, `zsteg -a F`).
+- Git-репо в задании: `git log --all -p`, `git reflog`, `git stash list` — флаг в удалённом коммите.
+
+## КОДИРОВКИ И ШИФРЫ — как узнать на глаз
+| Видишь | Скорее всего | Чем |
+|---|---|---|
+| `A-Za-z0-9+/` и `=` в конце | Base64 | `base64 -d`, decode_all |
+| только `A-Z2-7` и `=` | Base32 | decode_all |
+| `0-9a-f`, чётная длина | Hex | `xxd -r -p` |
+| `0`/`1` группами по 8 | Binary | decode_all |
+| `.- -...` | Морзе | decode_all |
+| `%2F%3D` | URL-encoding | decode_all |
+| `s13{...}` / буквы сдвинуты | ROT13 / Цезарь | decode_all (все сдвиги) |
+| буквы, но не сдвиг | Виженер/подстановка | dcode.fr, quipqiup.com |
+| 32/40/64 hex-символа | MD5/SHA1/SHA256 | crackstation.net, `hashcat`, `john` |
+| `$2y$`, `$6$`, `$1$` | bcrypt / sha512crypt / md5crypt | `john --wordlist=rockyou.txt` |
+| `eyJ...` с двумя точками | JWT | jwt.io, `python3 -c "import jwt;print(jwt.decode(T,options={'verify_signature':False}))"` |
+
+## CRYPTO — где обычно ошибка
+Прочитай исходник шифрования и проверь по списку:
+- **RSA:** маленький `e` (=3) и короткое сообщение · общий `n` или общий множитель у двух ключей (`gcd`) · `p` и `q` близко (Ферма) · очень большой `e` (Винер) · `n` есть на factordb.com. Всё это пробует `scripts/rsa_auto.py` и `05_REPOS/RsaCtfTool`.
+- **XOR:** короткий повторяющийся ключ · известный кусок открытого текста (`f13{` — первые 4 байта ключа!).
+- **AES:** режим ECB (одинаковые блоки → одинаковый шифртекст) · повтор nonce/IV в CTR/GCM · ключ из слабого генератора/времени.
+- **Хеши:** `hash(secret||msg)` → удлинение (`scripts/length_extension_template.py`).
+- **Генераторы:** `random` с известным seed/временем · LCG (`scripts/lcg_solver.py`).
+- Математика: `sympy`, `gmpy2.iroot`, `z3` — в `.venv` уже есть.
+
+## WEB — порядок разбора
+1. Ctrl+U (исходник), DevTools → Network (запросы/ответы), Application (cookies, localStorage).
+2. `/robots.txt`, `/sitemap.xml`, `/.git/`, `/.env`, `/backup`, `/admin`, `/api` — `ffuf`/`gobuster` со словарём `wordlists/common.txt`.
+3. **Дали исходники — читай код в первую очередь.** Ищи: где пользовательский ввод попадает в SQL, шаблон, путь к файлу, команду ОС, URL-запрос, десериализацию; как проверяется сессия/JWT/роль.
+4. Cookies/JWT: что внутри (base64/jwt.io)? Можно ли поменять роль?
+5. Справочник техник: `05_REPOS/PayloadsAllTheThings/<тема>/README.md`, HackTricks, PortSwigger Academy.
+6. Burp Suite Community (Proxy → Repeater) — удобнее curl, когда надо много раз менять запрос.
+
+## REVERSE — не только ELF
+| Что дали | Чем открыть |
+|---|---|
+| ELF/PE | Ghidra (`main`, ищи сравнение ввода), `ltrace ./bin` (видно strcmp с правильным ответом) |
+| `.pyc` / PyInstaller exe | `pyinstxtractor`, `pycdc` / `uncompyle6` |
+| `.jar` / `.apk` | jadx-gui |
+| .NET exe | dnSpy / ILSpy |
+| JS (обфускация) | DevTools → Sources → Pretty print; deobfuscate.io |
+| упакован UPX | `upx -d bin` |
+| проверка посимвольно | перепиши логику в Python и обратни, или `z3` |
+
+## FORENSICS — дополнительно
+```bash
+# PCAP: в Wireshark — Statistics → Protocol Hierarchy; File → Export Objects → HTTP/SMB/FTP
+tshark -r F --export-objects http,out_http/       # вытащить файлы из HTTP
+tshark -r F -Y 'ftp || ftp-data || telnet' -z follow,tcp,ascii,0
+# Образ диска (.img/.dd/.E01)
+mmls disk.img; fls -r -o OFFSET disk.img; icat -o OFFSET disk.img INODE > out   # sleuthkit
+# Документы
+pdftotext F.pdf -; qpdf --qdf F.pdf out.pdf; olevba doc.docm                     # PDF / макросы Office
+unzip -o file.docx -d docx/                                                     # docx/xlsx/pptx = zip
+```
+
+---
+
 ## Если завис на задаче больше 15 минут
 1. Заново `file` + `strings` + метаданные — медленно, глазами.
 2. Название задачи/файла часто прямая подсказка (например "lcg" → крипто-блок выше).
@@ -190,7 +271,12 @@ sqlite3 F "SELECT * FROM users;"   # прямой запрос
 
 ---
 
-## КОНЕЦ ДНЯ — обязательный чек-лист
+## ПОСЛЕ КАЖДОГО ФЛАГА (ITFest)
+1. Сразу сдать флаг (тай-брейк по времени последнего флага).
+2. `cp writeups/TEMPLATE.md writeups/<задача>.md` — 3–5 строк: что дали, что заметил, команды, флаг. Организаторы могут попросить writeup.
+3. Сохранить скрипт решения рядом с writeup.
+
+## КОНЕЦ ДНЯ ICO — обязательный чек-лист (только для ICO)
 ```bash
 # 1. Остановить запись в OBS
 # 2. Посчитать хеши

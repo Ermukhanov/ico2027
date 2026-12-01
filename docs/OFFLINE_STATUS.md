@@ -9,7 +9,7 @@
 Локальная установка из wheelhouse:
 
 ```bash
-cd /home/zuck/ico2027
+cd ~/ico2027
 source .venv/bin/activate
 python -m pip install --no-index --find-links 10_WHEELS --only-binary=unicorn -r docs/requirements.txt
 python -m pip check
@@ -38,7 +38,7 @@ python -m pip check
 Загрузить переменные среды проекта:
 
 ```bash
-cd /home/zuck/ico2027
+cd ~/ico2027
 source scripts/local_tools_env.sh
 command -v gobuster
 command -v yara
@@ -98,7 +98,7 @@ find 09_VIDEOS -type f
 ## Быстрое начало офлайн-работы
 
 ```bash
-cd /home/zuck/ico2027
+cd ~/ico2027
 source scripts/local_tools_env.sh
 source .venv/bin/activate
 bash scripts/offline_test.sh

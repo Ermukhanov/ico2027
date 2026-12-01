@@ -4,7 +4,7 @@
 
 ## Первые 15 минут
 
-1. Перейди в репозиторий: `cd /home/zuck/ico2027`.
+1. Перейди в репозиторий: `cd ~/ico2027`.
 2. Выполни `pwd && ls -lah docs scripts`.
 3. Прочитай этот файл, затем `docs/TRAINING_STATUS.md` и `docs/OFFLINE_STATUS.md`.
 4. Пройди темы 00–05 в `docs/TRAIN_MANUAL.md`.
@@ -31,7 +31,7 @@
 ## Локальная среда
 
 ```bash
-cd /home/zuck/ico2027
+cd ~/ico2027
 source scripts/local_tools_env.sh
 source .venv/bin/activate
 python -m pip check
