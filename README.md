@@ -99,6 +99,10 @@ bash scripts/go.sh
 
 ---
 
+## 🎯 Тренироваться (с чего начать)
+Новичку — **picoCTF**: план и список задач в `docs/PRACTICE_PICOCTF.md`.
+Реальные задачи организаторов ITFest — в `10_PAST_AITU/`.
+
 ## ✅ Проверить, что репо рабочий
 ```bash
 bash scripts/selftest.sh      # должно быть 17 OK
