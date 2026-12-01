@@ -5,6 +5,8 @@
 > `~/ico2027` ниже = папка репо (`setup.sh` сам делает такую ссылку).
 
 ## ПЕРЕД СТАРТОМ
+> Растерялся — `bash ~/ico2027/scripts/go.sh` (меню: файл/сайт/строка/nc/RSA).
+
 ```bash
 cd ~/ico2027 && source .venv/bin/activate && bash scripts/doctor.sh
 export FLAG_RE='f13\{'                  # формат флага для всех скриптов

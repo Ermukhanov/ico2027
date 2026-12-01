@@ -1,3 +1,4 @@
+*.core
 *.pyc
 .cache/
 .gem/
@@ -16,6 +17,8 @@
 99_BACKUP/
 ICO2027_PREP_PACK.zip
 __pycache__/
+core
+core.*
 ico-2027.bundle
 tools/CyberChef/
 wordlists/rockyou.txt
