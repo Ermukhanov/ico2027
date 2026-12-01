@@ -5,6 +5,8 @@
 > `~/ico2027` ниже = папка репо (`setup.sh` сам делает такую ссылку).
 
 ## ПЕРЕД СТАРТОМ
+> Растерялся — `bash ~/ico2027/scripts/go.sh` (меню: файл/сайт/строка/nc/RSA).
+
 ```bash
 cd ~/ico2027 && source .venv/bin/activate && bash scripts/doctor.sh
 export FLAG_RE='f13\{'                  # формат флага для всех скриптов
@@ -142,6 +144,11 @@ Format string:
 ```python
 # payload = fmtstr_payload(OFFSET, {TARGET_ADDR: VALUE}, write_size='byte')
 ```
+
+## ГОТОВЫЕ PAYLOAD
+Копируй строки из `08_PAYLOADS/` (SQL, NoSQL/JSON, XSS, LFI/RCE/SSRF/XXE/SSTI, JWT, crypto, pwn, forensics).
+Разведка Web одной командой: `python3 ~/ico2027/scripts/web_recon.py http://TARGET/?id=1 --sqli --xss`.
+Сайты по категориям и приёмщик данных (webhook.site) — `08_PAYLOADS/00_ONLINE_TOOLS.md`.
 
 ## WEB
 Когда: дали URL веб-приложения.

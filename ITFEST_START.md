@@ -1,5 +1,7 @@
 # ITFest 2026 CyberSecurity CTF — НАЧНИ ОТСЮДА
 
+> 🎯 **Не знаешь, что делать с задачей? Запусти `bash scripts/go.sh` — он подскажет.**
+
 ## Факты из положения
 | | |
 |---|---|
@@ -54,6 +56,9 @@ mkdir -p ~/ctf/itfest && cd ~/ctf/itfest
 ## Карта репо
 | Что | Где |
 |---|---|
+| **Готовые payload (SQL/XSS/JSON/JWT…)** | **`08_PAYLOADS/`** (начни с `08_PAYLOADS/README.md`) |
+| Сайты по категориям | `08_PAYLOADS/00_ONLINE_TOOLS.md` |
+| Разведка Web за 1 команду | `scripts/web_recon.py URL --sqli --xss` |
 | Все команды по категориям | `MAIN_CHEATSHEET.md` |
 | Авторазбор файла | `scripts/auto_triage.sh`, `scripts/machine.sh` (заходит в архивы) |
 | Поиск флага везде | `scripts/flag_hunt.py ФАЙЛ_ИЛИ_ПАПКА` |

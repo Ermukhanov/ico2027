@@ -1,0 +1,6 @@
+services:
+  foodious:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "18081:8080"

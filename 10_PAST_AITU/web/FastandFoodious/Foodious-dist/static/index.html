@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodious - Delivery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#FCE000',
+                        brandHover: '#F2D600',
+                        ultima: '#1A1A1A'
+                    },
+                    fontFamily: {
+                        sans: ['"YS Text"', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .hide { display: none !important; }
+        /* Simple toast */
+        #toast { transition: opacity 0.3s, transform 0.3s; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-brand rounded-xl flex items-center justify-center font-bold text-xl">F</div>
+                <span class="text-xl font-bold tracking-tight">Foodious</span>
+            </div>
+            
+            <div id="nav-address" class="hidden md:flex items-center space-x-2 bg-gray-100 px-4 py-2 rounded-full cursor-pointer hover:bg-gray-200 transition">
+                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span id="nav-city-text" class="text-sm font-medium">Select address</span>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div id="auth-buttons">
+                    <button type="button" onclick="window.ui.showModal('login-modal')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-5 py-2 rounded-full font-medium transition">Log in</button>
+                </div>
+                <div id="user-menu" class="hidden items-center space-x-4">
+                    <div class="flex flex-col text-right">
+                        <span id="user-name" class="text-sm font-bold"></span>
+                        <span id="user-role" class="text-xs text-gray-500"></span>
+                    </div>
+                    <button type="button" onclick="window.api.logout()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-8 w-full">
+        <!-- Banner (Logged Out) -->
+        <div id="welcome-banner" class="bg-brand rounded-3xl p-8 md:p-12 mb-10 flex flex-col md:flex-row items-center justify-between">
+            <div class="max-w-xl">
+                <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Fast delivery of food <br/>to your home</h1>
+                <p class="text-lg text-gray-800 mb-6">Order from the best restaurants in your city. Quick, safe, and delicious.</p>
+                <button type="button" onclick="window.ui.showModal('login-modal')" class="bg-black text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-800 transition shadow-lg">Get Started</button>
+            </div>
+            <div class="hidden md:block text-9xl">🍔🍕</div>
+        </div>
+
+        <!-- Catalog Section -->
+        <div id="catalog-section" class="hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-3xl font-bold">Restaurants & Menu</h2>
+                <span id="pointer-status" class="text-sm px-3 py-1 bg-green-100 text-green-800 rounded-full font-medium"></span>
+            </div>
+            
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products injected here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden items-center justify-center backdrop-blur-sm transition-opacity">
+        
+        <!-- Login / Register Modal -->
+        <div id="login-modal" class="bg-white w-full max-w-md rounded-3xl p-8 relative hidden shadow-2xl">
+            <button type="button" onclick="window.ui.hideModals()" class="absolute top-4 right-4 p-2 bg-gray-100 rounded-full text-gray-500 hover:text-black hover:bg-gray-200 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            
+            <div class="flex space-x-6 mb-8 border-b pb-2">
+                <button id="tab-login" onclick="ui.switchTab('login')" class="text-2xl font-bold border-b-4 border-black pb-2 -mb-3">Log in</button>
+                <button id="tab-register" onclick="ui.switchTab('register')" class="text-2xl font-bold text-gray-400 pb-2 -mb-3">Register</button>
+            </div>
+
+            <form id="auth-form" onsubmit="window.api.handleAuth(event)">
+                <div class="space-y-4">
+                    <div>
+                        <input type="text" id="auth-username" required placeholder="Username" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-brand focus:bg-white transition">
+                    </div>
+                    <div>
+                        <input type="password" id="auth-password" required placeholder="Password" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-brand focus:bg-white transition">
+                    </div>
+                    <div id="auth-error" class="text-red-500 text-sm hidden"></div>
+                    <button type="submit" id="auth-submit-btn" class="w-full bg-brand hover:bg-brandHover text-black font-bold text-lg py-4 rounded-2xl transition mt-4">Log In</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Address / Profile Modal -->
+        <div id="address-modal" class="bg-white w-full max-w-md rounded-3xl p-8 relative hidden shadow-2xl">
+            <h3 class="text-2xl font-bold mb-2">Where to deliver?</h3>
+            <p class="text-gray-500 mb-6">Please set your delivery city to see the catalog.</p>
+            
+            <form id="profile-form" onsubmit="window.api.handleProfileSetup(event)">
+                <div class="space-y-4">
+                    <div>
+                        <input type="text" id="profile-city" required placeholder="City (e.g. Minsk, Moscow)" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-brand focus:bg-white transition">
+                    </div>
+                    <div id="profile-error" class="text-red-500 text-sm hidden"></div>
+                    <button type="submit" class="w-full bg-brand hover:bg-brandHover text-black font-bold text-lg py-4 rounded-2xl transition mt-4">Save Address</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Receipt Modal -->
+        <div id="receipt-modal" class="bg-white w-full max-w-lg rounded-3xl p-8 relative hidden shadow-2xl">
+            <button type="button" onclick="window.ui.hideModals()" class="absolute top-4 right-4 p-2 bg-gray-100 rounded-full text-gray-500 hover:text-black hover:bg-gray-200 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h3 class="text-3xl font-bold">Order Confirmed!</h3>
+                <p class="text-gray-500 mt-2">Your item is being prepared.</p>
+            </div>
+            
+            <div class="bg-gray-50 border border-dashed border-gray-300 rounded-2xl p-6 font-mono text-sm">
+                <p class="text-gray-400 mb-2">--- RECEIPT ---</p>
+                <p id="receipt-sku" class="font-bold mb-4"></p>
+                <div class="bg-gray-800 text-green-400 p-4 rounded-lg break-words whitespace-pre-wrap" id="receipt-data">
+                </div>
+                <p class="text-gray-400 mt-4">--- END ---</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 pointer-events-none z-[200] flex items-center space-x-2">
+        <span id="toast-icon">ℹ️</span>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <script src="/app.js?v=3"></script>
+</body>
+</html>

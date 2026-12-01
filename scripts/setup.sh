@@ -46,10 +46,13 @@ say "Python venv: $R/.venv"
 [ -d "$R/.venv" ] || python3 -m venv "$R/.venv"
 "$R/.venv/bin/python" -m pip install -q -U pip wheel setuptools
 "$R/.venv/bin/python" -m pip install -q -r "$R/docs/requirements.txt" || FAILED+=("pip requirements")
-"$R/.venv/bin/python" -m pip install -q gmpy2 ROPgadget flask pyjwt pyzbar name-that-hash || true
+"$R/.venv/bin/python" -m pip install -q gmpy2 ROPgadget flask pyjwt pyzbar name-that-hash flask-unsign stegcracker || true
 
 say "zsteg (стего PNG/BMP)"
 command -v zsteg >/dev/null || sudo gem install zsteg >/dev/null 2>&1 || FAILED+=("zsteg")
+
+say "jwt_tool (атаки на JWT)"
+[ -d "$R/05_REPOS/jwt_tool/.git" ] || git clone -q --depth 1 https://github.com/ticarpi/jwt_tool "$R/05_REPOS/jwt_tool" 2>/dev/null && echo "  + jwt_tool ($R/05_REPOS/jwt_tool/jwt_tool.py)" || FAILED+=("jwt_tool")
 
 say "Внешние репозитории в 05_REPOS (их нет в git)"
 mkdir -p "$R/05_REPOS"
