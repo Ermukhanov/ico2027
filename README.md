@@ -35,6 +35,8 @@ bash scripts/go.sh
 |---|---|
 | 📄 **Файл** (картинка, архив, бинарник, pcap) | `bash scripts/go.sh` → 1. Или сразу `python3 scripts/flag_hunt.py ФАЙЛ` |
 | 🌐 **Ссылку / сайт** | `bash scripts/go.sh` → 2. Или `python3 scripts/web_recon.py URL --sqli --xss` |
+
+**Самое быстрое:** `bash scripts/auto.sh <файл или папка или url или строка>` — прогонит ВСЁ сам (расшифровка, метаданные, стего, pcap) и выдаст кандидаты `f13{...}`.
 | 🔤 **Строку / шифр** (base64, hex, числа) | `bash scripts/go.sh` → 3. Или `python3 scripts/decode_all.py 'строка'` |
 | 🔌 **nc host port** | `bash scripts/go.sh` → 4 |
 | 🔑 **RSA** (n, e, c) | `python3 scripts/rsa_auto.py файл.txt` |
@@ -77,7 +79,8 @@ bash scripts/go.sh
 
 | Команда | Что делает |
 |---|---|
-| `bash scripts/go.sh` | 🎯 **Помощник-меню. Начинай отсюда.** |
+| `bash scripts/auto.sh ЦЕЛЬ` | 🚀 **Всё сразу: расшифровка + чтение + стего + поиск f13.** |
+| `bash scripts/go.sh` | 🎯 Помощник-меню, если не знаешь с чего начать. |
 | `bash scripts/setup.sh` | поставить все инструменты (1 раз) |
 | `bash scripts/doctor.sh` | проверить, что установлено |
 | `python3 scripts/flag_hunt.py ФАЙЛ` | найти флаг в файле / base64 / zip |
@@ -100,7 +103,8 @@ bash scripts/go.sh
 ---
 
 ## 🎯 Тренироваться (с чего начать)
-Новичку — **picoCTF**: план и список задач в `docs/PRACTICE_PICOCTF.md`.
+Какие задачи чаще и чем решать — `docs/WHAT_COMES_UP.md`.
+Новичку — **picoCTF**: план в `docs/PRACTICE_PICOCTF.md`.
 Реальные задачи организаторов ITFest — в `10_PAST_AITU/`.
 
 ## ✅ Проверить, что репо рабочий
