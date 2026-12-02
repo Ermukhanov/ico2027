@@ -30,6 +30,10 @@ if [[ "$T" =~ ^https?:// ]]; then
 elif [ ! -e "$T" ]; then
   c "Это не файл — пробую как закодированную строку (base64/hex/binary/morse/rot/zlib, слоями)"
   run "$PY" "$R/scripts/decode_all.py" "$T" --depth 6
+  if printf '%s' "$T" | grep -qiE '^[0-9a-f[:space:]]+$'; then
+    c "Похоже на hex — пробую однобайтовый XOR"
+    TMPH="$(mktemp)"; printf '%s' "$T" >"$TMPH"; run "$PY" "$R/scripts/xor_singlebyte.py" "$TMPH"; rm -f "$TMPH"
+  fi
 
 elif [ -d "$T" ]; then
   c "Это папка — ищу флаг во всех файлах рекурсивно"
@@ -60,6 +64,16 @@ else
 
   c "4) Разбор по категории (auto_triage)"
   bash "$R/scripts/auto_triage.sh" "$T" 2>/dev/null | sed -n '/->/,/^$/p' | head -20
+
+  if grep -qiE '^\s*n\s*[=:]' "$T" 2>/dev/null && grep -qiE '^\s*e\s*[=:]' "$T" 2>/dev/null; then
+    c "4a) Похоже на RSA (есть n и e) — запускаю rsa_auto"
+    run "$PY" "$R/scripts/rsa_auto.py" "$T"
+  fi
+  if file -b "$T" | grep -qiE 'data|ASCII text|hex'; then
+    c "4b) Похоже на шифртекст — пробую однобайтовый XOR и decode_all"
+    run "$PY" "$R/scripts/xor_singlebyte.py" "$T"
+    run "$PY" "$R/scripts/decode_all.py" -f "$T" --depth 5
+  fi
 
   if file -b "$T" | grep -qiE 'image|bitmap|PNG|JPEG'; then
     c "5) Картинка — стего"
